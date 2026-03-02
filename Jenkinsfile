@@ -2,13 +2,13 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "my-flask-app"
-        CONTAINER_NAME = "flask-container"
+        IMAGE = "counter-app"
+        CONTAINER = "counter-container"
     }
 
     stages {
 
-        stage('Clone Repository') {
+        stage('Checkout') {
             steps {
                 git 'https://github.com/mlgokulkanna-cpu/gaurav.git'
             }
@@ -16,25 +16,26 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $IMAGE_NAME .'
+                sh 'docker build -t $IMAGE .'
             }
         }
 
         stage('Stop Old Container') {
             steps {
                 sh '''
-                docker stop $CONTAINER_NAME || true
-                docker rm $CONTAINER_NAME || true
+                docker stop $CONTAINER || true
+                docker rm $CONTAINER || true
                 '''
             }
         }
 
-        stage('Run Docker Container') {
+        stage('Run Container') {
             steps {
                 sh '''
-                docker run -d -p 5000:5000 \
-                --name $CONTAINER_NAME \
-                $IMAGE_NAME
+                docker run -d \
+                  --name $CONTAINER \
+                  -v counter-data:/data \
+                  $IMAGE
                 '''
             }
         }
@@ -42,10 +43,10 @@ pipeline {
 
     post {
         success {
-            echo "Docker container deployed successfully!"
+            echo "Deployment Successful 🚀"
         }
         failure {
-            echo "Build failed!"
+            echo "Build Failed ❌"
         }
     }
 }
